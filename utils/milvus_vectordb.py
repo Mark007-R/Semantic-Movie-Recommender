@@ -294,10 +294,11 @@ def search_similar_movies(collection, model, query_text: str, top_k: int = None,
             val_max = _validate_rating(max_rating, "max_rating")
             if val_min is not None and val_max is not None and val_min > val_max:
                 logger.warning(f"min_rating ({val_min}) > max_rating ({val_max}), swapping values")
-                min_rating, max_rating = max_rating, min_rating
-                filter_parts = [f for f in filter_parts if not f.startswith("vote_average")]
-                filter_parts.append(f"vote_average >= {max_rating}")
-                filter_parts.append(f"vote_average <= {min_rating}")
+                val_min, val_max = val_max, val_min
+            if val_min is not None:
+                filter_parts.append(f"vote_average >= {val_min}")
+            if val_max is not None:
+                filter_parts.append(f"vote_average <= {val_max}")
         if min_popularity is not None:
             try:
                 pop_float = float(min_popularity)
