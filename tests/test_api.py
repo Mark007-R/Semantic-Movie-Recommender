@@ -107,3 +107,17 @@ def test_recommend_unknown_titles_no_hallucination(client):
 def test_recommend_requires_some_input_400(client):
     r = client.post("/recommend", json={"top_k": 5})
     assert r.status_code == 400                 # neither titles nor indices given
+
+
+@pytest.mark.parametrize("bad", [-1, 10**6])
+def test_similar_out_of_range_index_404(client, bad):
+    r = client.post("/similar", json={"movie_index": bad, "top_k": 5})
+    assert r.status_code == 404                 # no 500, no wrap-around to the last row
+
+
+@pytest.mark.parametrize("bad", [-1, 10**6])
+def test_recommend_out_of_range_index_400(client, bad):
+    r = client.post("/recommend", json={"liked_indices": [bad], "top_k": 5})
+    if r.status_code == 503:
+        pytest.skip("recommender not loaded in this env")
+    assert r.status_code == 400                 # dropped like an unknown title
