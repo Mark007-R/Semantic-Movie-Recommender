@@ -176,7 +176,7 @@ async def similar(req: SimilarRequest):
     qi = req.movie_index
     if qi is None and req.title:
         qi = idx.title_to_index(req.title)
-    if qi is None:
+    if qi is None or not 0 <= qi < len(idx.catalog):
         raise HTTPException(status_code=404, detail="movie not found (title/index)")
     hits = idx.similar(qi, top_k=req.top_k, use_poster_fusion=req.poster_fusion)
     return [Movie(**{**h, "method": "poster_fusion" if req.poster_fusion else "text"})
@@ -189,7 +189,9 @@ async def recommend(req: RecommendRequest):
     if rec is None:
         raise HTTPException(status_code=503, detail="recommender not loaded (run integrate_champions.py)")
     idx: MovieIndex = STATE["index"]
-    liked = list(req.liked_indices or [])
+    # out-of-range indices are dropped like unknown titles (a negative one would
+    # otherwise wrap around to the end of the catalog)
+    liked = [i for i in (req.liked_indices or []) if 0 <= i < len(idx.catalog)]
     if req.liked_titles:
         for t in req.liked_titles:
             i = idx.title_to_index(t)

@@ -63,6 +63,11 @@ def test_similar_renders_seed_and_neighbours():
     assert html.count("class='cs-card'") == 12
 
 
+def test_similar_ignores_non_numeric_movie_param():
+    html = _run("views/similar.py", movie="²,abc,-1")  # "²" passes str.isdigit()
+    assert "Seed film" not in html and "a well-known film" in html
+
+
 def test_for_you_explains_itemknn_recommendations():
     liked = ",".join(str(_index(t, y)) for t, y in [("Toy Story", "1995"), ("Finding Nemo", "2003")])
     html = _run("views/for_you.py", liked=liked)

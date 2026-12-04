@@ -135,7 +135,8 @@ docker-compose up -d
 Reproduce the evaluation:
 
 ```bash
-python -m src.eval.build_eval            # build held-out relevance + CF split
+python -m src.eval.build_eval            # MovieLens alignment + held-out "more like this" relevance
+python -m src.eval.build_cf_eval         # per-user temporal CF split (data/eval/cf_split.json)
 python -m src.eval.baseline
 python -m src.recsys.cf_compare
 python -m src.eval.ablation

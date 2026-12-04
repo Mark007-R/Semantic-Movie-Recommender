@@ -41,11 +41,17 @@ def _leaderboard():
         try:
             out.append({"day": int(r["day"]), "system": r["system"],
                         "ndcg@10": float(r["ndcg@10"]),
-                        "recall@20": float(r.get("recall@20", "nan")),
-                        "coverage": float(r.get("catalog_coverage", "nan"))})
+                        "recall@20": _opt_float(r.get("recall@20")),
+                        "coverage": _opt_float(r.get("catalog_coverage"))})
         except Exception:
             continue
     return sorted(out, key=lambda x: -x["ndcg@10"])
+
+
+def _opt_float(v):
+    """A blank CSV cell (the Day-8 rows have no coverage) is None, not a dropped row;
+    None also keeps /metrics JSON-safe, where NaN would not be."""
+    return float(v) if v not in (None, "") else None
 
 
 def panel() -> dict:

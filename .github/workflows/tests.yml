@@ -1,0 +1,30 @@
+name: tests
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-space.txt
+      # Same install as Dockerfile.space: CPU torch first, then the pinned Space stack.
+      - name: Install dependencies
+        run: |
+          pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-space.txt pytest
+      # data/, models/ and results/emb_cache/ are gitignored, so the tests that
+      # need them (API, Space pages, CF artifacts) skip here and run locally.
+      - name: Run tests
+        run: python -m pytest -q -rs
