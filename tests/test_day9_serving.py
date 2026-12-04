@@ -98,6 +98,18 @@ def test_offline_panel_shape():
     assert isinstance(p["leaderboard_top"], list)
 
 
+def test_leaderboard_keeps_rows_with_blank_cells(tmp_path, monkeypatch):
+    import src.serving.offline_metrics as om
+    (tmp_path / "leaderboard.csv").write_text(
+        "day,system,ndcg@10,recall@20,catalog_coverage,note\n"
+        "3,ItemKNN,0.1059,0.1675,0.0378,full row\n"
+        "8,LLM sample,0.0905,0.1439,,no coverage\n", encoding="utf-8")
+    monkeypatch.setattr(om, "RESULTS", tmp_path)
+    lb = om._leaderboard()
+    assert [r["system"] for r in lb] == ["ItemKNN", "LLM sample"]
+    assert lb[1]["coverage"] is None and lb[1]["recall@20"] == 0.1439
+
+
 # 5. for-you tab logic -------------------------------------------------------
 def test_for_you_known_and_unknown():
     import recommend_tab as rt
