@@ -119,7 +119,7 @@ def qp_ints(name: str, n: int) -> list[int]:
     out = []
     for part in str(raw).split(","):
         part = part.strip()
-        if part.isdigit() and int(part) < n and int(part) not in out:
+        if part.isdecimal() and int(part) < n and int(part) not in out:  # isdigit() lets "²" through
             out.append(int(part))
     return out
 
